@@ -1,4 +1,4 @@
 # Optional read-only AI access layer (staffmissive.ai): MCP server + web chat. See docs/AI_ACCESS.md.
 # Not needed by the application; the production image does not install it.
 -c requirements.txt
-mcp>=2.3,<3
+mcp>=2.4.0,<3
