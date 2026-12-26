@@ -106,6 +106,16 @@ python -m staffmissive.ui          # http://127.0.0.1:8101
 
 [User manual](docs/USER_MANUAL.md) ([DOCX](docs/USER_MANUAL.docx)) · [Web UI developer spec](docs/WEB_UI.md)
 
+## Mobile care-team app
+
+A Flutter iOS/Android client for care-team staff lives in [`mobile/`](mobile/). It uses the live staffmissive API, Keychain/Keystore secret storage, an encrypted offline outbox, and a PIN/biometric lock for shared devices. AI helpers are optional, read-only, and hidden when the backend AI switch is off. Synthetic data only.
+
+```bash
+cd mobile && flutter pub get && flutter analyze --fatal-infos && flutter test
+```
+
+Architecture: [mobile/ARCHITECTURE.md](mobile/ARCHITECTURE.md) · Threat model: [mobile/THREAT_MODEL.md](mobile/THREAT_MODEL.md) · Deployment: [mobile/DEPLOYMENT_GUIDE.md](mobile/DEPLOYMENT_GUIDE.md) · Illustrated manual: [mobile/docs/MOBILE_USER_MANUAL.md](mobile/docs/MOBILE_USER_MANUAL.md) ([DOCX](mobile/docs/MOBILE_USER_MANUAL.docx))
+
 ## Documentation
 
 [Architecture](docs/ARCHITECTURE.md) · [Design](docs/DESIGN.md) · [API](docs/API.md) ·
