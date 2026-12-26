@@ -15,3 +15,12 @@ build/
 *.egg-info/
 secrets/
 rust/target/
+mobile/.dart_tool/
+mobile/.flutter-plugins-dependencies
+mobile/build/
+mobile/.idea/
+mobile/android/local.properties
+mobile/android/.gradle/
+mobile/**/*.jks
+mobile/**/*.keystore
+mobile/**/key.properties

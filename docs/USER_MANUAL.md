@@ -4,7 +4,7 @@ Copyright 2026 Roy Woods. Research and non-clinical use only. Synthetic data onl
 
 > All names, record numbers, messages and other values in this manual and its screenshots are synthetic examples generated for demonstration. They do not describe real people.
 
-This manual covers the Staffmissive web UI. The API is described in [API.md](API.md) and safety behaviour in [SAFETY_FLOWS.md](SAFETY_FLOWS.md). A Rust port of the same workflows lives under `rust/` and is specified in [DEVELOPER_SPEC.md](DEVELOPER_SPEC.md).
+This manual covers the Staffmissive web UI and the care-team mobile app in `mobile/`. The API is described in [API.md](API.md) and safety behaviour in [SAFETY_FLOWS.md](SAFETY_FLOWS.md). A Rust port of the same workflows lives under `rust/` and is specified in [DEVELOPER_SPEC.md](DEVELOPER_SPEC.md).
 
 ## Contents
 
@@ -16,6 +16,7 @@ This manual covers the Staffmissive web UI. The API is described in [API.md](API
 6. Security and privacy
 7. AI kill switch
 8. Glossary
+9. Mobile care-team app
 
 ## 1. Getting started and sign-in
 
@@ -304,6 +305,57 @@ Use the same synthetic demo identities as the Python reference (`provider-1`, `p
 | Safety alert | A notification to the care team when answers indicate possible risk |
 | Thread | An encrypted conversation between a patient and their care team |
 | Capability | A permission derived from your role and your organisation's restrictions |
+
+## 9. Mobile care-team app
+
+The iOS and Android app in `mobile/` is for **staff roles** (`provider`, `nurse`, `front_desk`, `admin`). It is research / non-clinical and synthetic-data only. It is not for emergencies: call 911 or 988.
+
+### Getting started
+
+1. Install a build from your operator, or run the Flutter project as described in `mobile/DEPLOYMENT_GUIDE.md`.
+2. Unlock with a PIN (4–8 digits) or biometrics. The app locks when backgrounded and after the idle timeout (default 5 minutes) so a shared floor device does not stay open.
+3. Sign in with an OIDC access token. Development builds may offer a demo person id; production builds do not.
+4. **Open synthetic demo** uses local fixtures and no server. A banner warns that a development backend may be using an ephemeral encryption key.
+
+### Role-based mobile use
+
+| Action | provider | nurse | front desk | admin |
+|---|---|---|---|---|
+| Inbox / acknowledge own alerts | yes | yes | yes | yes |
+| Read and reply in threads | yes | yes | no | no |
+| Shift handoff checklist | yes | yes | no | no |
+| Escalate an alert | yes | yes | yes | yes |
+| Optional read-only AI summary | if enabled | if enabled | no | no |
+
+The server remains the authority. Hidden buttons are a convenience; denied records still return 404.
+
+### Inbox triage
+
+Open **Inbox**. Filter by open, urgent, high, assigned, or acknowledged. Urgent alerts sort first. **Acknowledge** asks for confirmation and queues the change with a client request id. If another clinician already changed the alert, the sync inspector shows a **conflict** instead of silently overwriting.
+
+### Threads and offline composer
+
+Open **Threads**, then a conversation. Replies can be queued while offline. Each item shows a sync badge: `queued`, `syncing`, `synced`, `conflict`, or `failed`. Message bodies stay in the encrypted local store.
+
+### Shift handoff
+
+Open **Handoff**. Complete the checklist, write a note, and confirm. The app records a local audit trail and, when a thread exists, queues a sensitive handoff note. Admin deprovision with a named successor remains a server/admin action.
+
+### Escalation
+
+From an alert, choose **Escalate**, enter a reason of at least 12 characters, and confirm. The item stays in the outbox until it syncs. Nothing is dropped automatically.
+
+### Offline conflict resolution
+
+Open **Security → Sync queue and conflicts**. For a conflict, choose **Retry after review** or **Keep local, do not send**. Review the current server state before retrying.
+
+### Biometric lock and security settings
+
+**Security** shows the server URL, idle timeout, and whether TLS pins are configured. **Lock now** returns to the PIN/biometric screen. Sign out wipes the local encrypted cache.
+
+### Optional read-only AI
+
+AI helpers are off by default and hidden when the backend reports AI disabled (`STAFFMISSIVE_AI_ENABLED` and the org `ai_staff_assist` feature). If you turn helpers on, a thread summary is advisory and read-only. Nothing is sent until you queue a normal reply yourself.
 
 ---
 

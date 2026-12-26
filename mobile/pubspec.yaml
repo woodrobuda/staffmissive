@@ -1,0 +1,30 @@
+name: staffmissive
+description: staffmissive care-team mobile client. Synthetic data only. Non-clinical.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  cupertino_icons: ^1.0.8
+  flutter_secure_storage: ^11.2.0
+  local_auth: ^3.0.4
+  http: ^1.7.0
+  crypto: ^3.0.8
+  encrypt: ^5.0.3
+  uuid: ^4.7.0
+  path_provider: ^2.1.7
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  integration_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
