@@ -16,10 +16,14 @@ class TestHarness {
   final SyntheticStaffmissiveApi api;
   final SessionLock lock;
 
-  static Future<TestHarness> create({bool aiEnabled = false, bool unlocked = true}) async {
+  static Future<TestHarness> create({
+    bool aiEnabled = false,
+    bool unlocked = true,
+    String role = 'provider',
+  }) async {
     final secrets = MemorySecretStore();
     final store = EncryptedLocalStore.memory(secrets: secrets);
-    final api = SyntheticStaffmissiveApi(aiEnabled: aiEnabled);
+    final api = SyntheticStaffmissiveApi(role: role, aiEnabled: aiEnabled);
     final lock = SessionLock(
       secrets: secrets,
       idleTimeout: const Duration(minutes: 5),

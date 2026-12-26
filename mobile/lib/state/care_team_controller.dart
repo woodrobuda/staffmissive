@@ -54,6 +54,7 @@ class CareTeamController extends ChangeNotifier {
   String inboxFilter = 'open';
   List<Map<String, dynamic>> handoffs = <Map<String, dynamic>>[];
   List<Map<String, dynamic>> escalations = <Map<String, dynamic>>[];
+  PinnedContent? pinnedContent;
 
   SyncEngine get _sync => SyncEngine(api: api, queue: outbox, logger: logger);
 
@@ -75,7 +76,9 @@ class CareTeamController extends ChangeNotifier {
     try {
       usingSynthetic = synthetic;
       if (synthetic) {
-        api = SyntheticStaffmissiveApi();
+        if (api is! SyntheticStaffmissiveApi) {
+          api = SyntheticStaffmissiveApi();
+        }
       } else {
         final urlError = InputValidation.httpsBaseUrl(
           baseUrl,
@@ -340,6 +343,16 @@ class CareTeamController extends ChangeNotifier {
       notifyListeners();
       return null;
     }
+  }
+
+  Future<void> loadPinnedContent({String slug = 'wellbeing-guide'}) async {
+    try {
+      pinnedContent = await api.content(slug);
+      lastError = null;
+    } on ApiException catch (e) {
+      lastError = e.detail;
+    }
+    notifyListeners();
   }
 
   void setAiUiEnabled(bool value) {

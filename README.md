@@ -114,7 +114,7 @@ A Flutter iOS/Android client for care-team staff lives in [`mobile/`](mobile/). 
 cd mobile && flutter pub get && flutter analyze --fatal-infos && flutter test
 ```
 
-Architecture: [mobile/ARCHITECTURE.md](mobile/ARCHITECTURE.md) · Threat model: [mobile/THREAT_MODEL.md](mobile/THREAT_MODEL.md) · Deployment: [mobile/DEPLOYMENT_GUIDE.md](mobile/DEPLOYMENT_GUIDE.md)
+Architecture: [mobile/ARCHITECTURE.md](mobile/ARCHITECTURE.md) · Threat model: [mobile/THREAT_MODEL.md](mobile/THREAT_MODEL.md) · Deployment: [mobile/DEPLOYMENT_GUIDE.md](mobile/DEPLOYMENT_GUIDE.md) · Illustrated manual: [mobile/docs/MOBILE_USER_MANUAL.md](mobile/docs/MOBILE_USER_MANUAL.md) ([DOCX](mobile/docs/MOBILE_USER_MANUAL.docx))
 
 ## Documentation
 

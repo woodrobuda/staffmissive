@@ -109,7 +109,13 @@ class _ThreadDetailScreenState extends State<ThreadDetailScreen> {
                     },
                     child: const Text('Request read-only AI summary'),
                   ),
-                  if (_aiText != null) Text(_aiText!),
+                  if (_aiText != null)
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Text(_aiText!),
+                      ),
+                    ),
                 ],
               ),
             ),

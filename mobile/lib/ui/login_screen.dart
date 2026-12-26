@@ -36,11 +36,16 @@ class _LoginScreenState extends State<LoginScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const DisclaimerBanner(),
+          DisclaimerBanner(
+            extra: c.config.warnEphemeralDevKeys ? AppCopy.ephemeralKeyWarning : null,
+          ),
           const SizedBox(height: 12),
           Text(AppCopy.nonClinical, style: Theme.of(context).textTheme.bodyMedium),
           const SizedBox(height: 8),
           Text(AppCopy.emergency),
+          const SizedBox(height: 8),
+          Text('Transport: HTTPS with TLS 1.3. Release builds refuse cleartext HTTP.'),
+          Text('TLS pins configured: ${c.config.spkiPins.length}'),
           const SizedBox(height: 16),
           TextField(
             controller: _url,

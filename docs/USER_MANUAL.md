@@ -4,7 +4,7 @@ Copyright 2026 Roy Woods. Research and non-clinical use only. Synthetic data onl
 
 > All names, record numbers, messages and other values in this manual and its screenshots are synthetic examples generated for demonstration. They do not describe real people.
 
-This manual covers the Staffmissive web UI and the care-team mobile app in `mobile/`. The API is described in [API.md](API.md) and safety behaviour in [SAFETY_FLOWS.md](SAFETY_FLOWS.md). A Rust port of the same workflows lives under `rust/` and is specified in [DEVELOPER_SPEC.md](DEVELOPER_SPEC.md).
+This manual covers the Staffmissive web UI and the care-team mobile app in `mobile/`. The illustrated mobile manual is [mobile/docs/MOBILE_USER_MANUAL.md](../mobile/docs/MOBILE_USER_MANUAL.md) ([DOCX](../mobile/docs/MOBILE_USER_MANUAL.docx)). The API is described in [API.md](API.md) and safety behaviour in [SAFETY_FLOWS.md](SAFETY_FLOWS.md). A Rust port of the same workflows lives under `rust/` and is specified in [DEVELOPER_SPEC.md](DEVELOPER_SPEC.md).
 
 ## Contents
 
@@ -356,6 +356,8 @@ Open **Security → Sync queue and conflicts**. For a conflict, choose **Retry a
 ### Optional read-only AI
 
 AI helpers are off by default and hidden when the backend reports AI disabled (`STAFFMISSIVE_AI_ENABLED` and the org `ai_staff_assist` feature). If you turn helpers on, a thread summary is advisory and read-only. Nothing is sent until you queue a normal reply yourself.
+
+The illustrated mobile manual, with Flutter screenshots of every major screen, is [mobile/docs/MOBILE_USER_MANUAL.md](../mobile/docs/MOBILE_USER_MANUAL.md) ([DOCX](../mobile/docs/MOBILE_USER_MANUAL.docx)).
 
 ---
 

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
 import '../state/care_team_controller.dart';
+import 'content_screen.dart';
 import 'sync_inspector_screen.dart';
 import 'widgets.dart';
 
@@ -24,7 +25,15 @@ class SettingsScreen extends StatelessWidget {
         Text('Signed in as ${c.me?.id ?? ''} (${c.me?.role ?? ''})'),
         Text('Server: ${c.config.baseUrl}'),
         Text('Idle timeout: ${c.lock.idleTimeout.inMinutes} minutes'),
+        const Text('Lock on background: on'),
         Text('TLS pins configured: ${c.config.spkiPins.length}'),
+        const Text('Local cache: AES-256-GCM. Key held in Keychain / Keystore.'),
+        const Text('Server STAFFMISSIVE_ENCRYPTION_KEYS are never stored on this device.'),
+        if (c.config.warnEphemeralDevKeys || c.usingSynthetic)
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Text(AppCopy.ephemeralKeyWarning),
+          ),
         const SizedBox(height: 8),
         const Text(AppCopy.nonClinical),
         const SizedBox(height: 12),
@@ -39,6 +48,17 @@ class SettingsScreen extends StatelessWidget {
             );
           },
           child: const Text('Sync queue and conflicts'),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton(
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => ContentScreen(controller: c),
+              ),
+            );
+          },
+          child: const Text('Pinned education content'),
         ),
         const SizedBox(height: 8),
         SwitchListTile(
