@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+SQLAlchemy
+alembic
+pydantic
+pydantic-settings
+PyJWT[crypto]
+cryptography
+httpx
+psycopg[binary]

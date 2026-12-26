@@ -1,0 +1,44 @@
+{# Copyright 2026 Roy Woods #}
+{% extends "base.html" %}
+{% from "macros.html" import csrf_field, status_pill %}
+{% block content %}
+<div class="grid2">
+{% if can_assign %}
+<form method="post" action="/patients/{{ patient_id }}/assign" class="card">
+  <h2>Assign a survey</h2>
+  {{ csrf_field(csrf) }}<input type="hidden" name="idempotency_key" value="{{ idem }}">
+  <label for="instrument_id">Survey</label>
+  <select id="instrument_id" name="instrument_id" required>{% for i in instruments %}<option value="{{ i.id }}">{{ i.title }} (v{{ i.version }})</option>{% endfor %}</select>
+  <label for="due_date">Due date (optional, end of day UTC)</label>
+  <input id="due_date" name="due_date" type="date">
+  <button type="submit">Assign survey</button>
+  <p class="hint">Submitting twice does not create a duplicate assignment.</p>
+</form>
+{% endif %}
+{% if can_thread %}
+<form method="post" action="/messages/new" class="card">
+  <h2>Start a conversation</h2>
+  {{ csrf_field(csrf) }}<input type="hidden" name="patient_id" value="{{ patient_id }}">
+  <label for="subject">Subject</label><input id="subject" name="subject" type="text" required maxlength="200">
+  <label for="body">Message</label><textarea id="body" name="body" required maxlength="4000"></textarea>
+  <button type="submit">Send</button>
+  <p class="hint">Messages are encrypted at rest. They are not monitored for emergencies.</p>
+</form>
+{% endif %}
+</div>
+{% for t in trends %}
+<div class="table-wrap"><table>
+  <caption>{{ t.instrument }} trend. {{ t.label }} (minimal important difference: {{ t.minimal_important_difference }})</caption>
+  <thead><tr><th scope="col">Submitted (UTC)</th><th scope="col">Score</th><th scope="col">Band</th><th scope="col">Change</th><th scope="col">Review</th></tr></thead>
+  <tbody>{% for p in t.points %}<tr><td>{{ p.submitted_at[:16]|replace("T", " ") }}</td><td>{{ p.score }}</td><td>{{ p.band }}</td>
+    <td>{{ "-" if p.change_from_previous is none else "%+d"|format(p.change_from_previous) }}{% if p.meets_mid %} <span class="pill warn">meaningful change</span>{% endif %}</td><td>{{ p.review_status }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endfor %}
+<div class="table-wrap"><table>
+  <caption>Surveys assigned by you to this patient ({{ assignments|length }})</caption>
+  <thead><tr><th scope="col">#</th><th scope="col">Survey</th><th scope="col">Status</th><th scope="col">Due (UTC)</th><th scope="col">Result</th></tr></thead>
+  <tbody>{% for a in assignments %}<tr><td>{{ a.id }}</td><td>{{ a.instrument_id }} v{{ a.instrument_version }}</td><td>{{ status_pill(a.status) }}</td><td>{{ (a.due_at or "-")[:10] }}</td>
+    <td>{% if a.has_result %}<a href="/assignments/{{ a.id }}/result">View result</a>{% else %}-{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5">No surveys assigned yet.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

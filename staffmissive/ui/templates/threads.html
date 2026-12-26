@@ -1,0 +1,12 @@
+{# Copyright 2026 Roy Woods #}
+{% extends "base.html" %}
+{% block content %}
+<p class="hint">Not for emergencies. If you are in danger, call 911. For a mental health crisis, call or text 988.</p>
+<div class="table-wrap"><table>
+  <caption>{{ threads|length }} conversation(s)</caption>
+  <thead><tr><th scope="col">Subject</th><th scope="col">{{ "Clinician" if user.has("patient") else "Patient" }}</th><th scope="col">Started (UTC)</th></tr></thead>
+  <tbody>{% for t in threads %}<tr><td><a href="/messages/{{ t.id }}">{{ t.subject|unescape }}</a></td><td>{{ t.provider_id if user.has("patient") else t.patient_id }}</td><td>{{ t.created_at[:16]|replace("T", " ") }}</td></tr>
+  {% else %}<tr><td colspan="3">No conversations yet.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if not user.has("patient") %}<p class="hint">To start a conversation, open a patient from <a href="/patients">My patients</a>.</p>{% endif %}
+{% endblock %}

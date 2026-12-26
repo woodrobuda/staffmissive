@@ -1,0 +1,12 @@
+{# Copyright 2026 Roy Woods #}
+{% extends "base.html" %}
+{% from "macros.html" import status_pill %}
+{% block content %}
+<div class="table-wrap"><table>
+  <caption>Surveys from your care team ({{ assignments|length }})</caption>
+  <thead><tr><th scope="col">Survey</th><th scope="col">Status</th><th scope="col">Due (UTC)</th><th scope="col"></th></tr></thead>
+  <tbody>{% for a in assignments %}<tr><td>{{ a.instrument_id }}</td><td>{{ status_pill(a.status) }}</td><td>{{ (a.due_at or "-")[:10] }}</td>
+    <td>{% if a.status == "assigned" %}<a class="button" href="/my/surveys/{{ a.id }}">Answer</a>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="4">You have no surveys.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

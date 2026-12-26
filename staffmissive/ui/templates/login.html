@@ -1,0 +1,27 @@
+{# Copyright 2026 Roy Woods #}
+{% extends "base.html" %}
+{% block content %}
+<div class="card login">
+  {% if error %}<p class="flash error" role="alert">{{ error }}</p>{% endif %}
+  <p>Sign in with an access token from your organisation's identity provider (OIDC). The token stays on the
+  server for this session only and is never stored in your browser.</p>
+  <form method="post" action="/login" autocomplete="off">
+    <label for="token">Access token</label>
+    <input id="token" name="token" type="password" maxlength="8192" autocomplete="off" spellcheck="false">
+    <button type="submit">Sign in</button>
+  </form>
+  {% if login.dev_enabled %}
+  <details>
+    <summary>Development identity (non-production only)</summary>
+    <form method="post" action="/login" autocomplete="off">
+      <input type="hidden" name="mode" value="dev">
+      {% for name, label in login.dev_fields %}
+      <label for="dev-{{ name }}">{{ label }}</label>
+      <input id="dev-{{ name }}" name="{{ name }}" type="text" maxlength="255" required>
+      {% endfor %}
+      <button type="submit" class="secondary">Sign in (development)</button>
+    </form>
+  </details>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{
+  "disclaimer": "Synthetic fixtures only. No real PHI. No survey instrument item text.",
+  "people": [
+    "provider-1",
+    "provider-2",
+    "patient-1",
+    "patient-2",
+    "nurse-1",
+    "admin-1"
+  ],
+  "instruments": [
+    "wellbeing-demo",
+    "phq-9",
+    "gad-7"
+  ],
+  "frozen_now": "2026-12-19T12:00:00+00:00"
+}

@@ -1,0 +1,26 @@
+{# Copyright 2026 Roy Woods #}
+{% extends "base.html" %}
+{% from "macros.html" import csrf_field, confirm %}
+{% block content %}
+{% if outcome %}
+  {% if outcome.get('crisis') %}<div class="flash error" role="alert"><p><strong>{{ outcome.crisis.message }}</strong></p>
+    <ul>{% for r in outcome.crisis.resources %}<li>{{ r.name }}: {{ r.contact }}</li>{% endfor %}</ul>
+    {% if outcome.crisis.care_team_notified %}<p>Your care team has been notified.</p>{% endif %}</div>{% endif %}
+  <div class="card" role="status"><p>{{ outcome.notice }}</p>{% if outcome.score is defined and outcome.score is not none %}<p>Score: {{ outcome.score }}</p>{% endif %}
+  <p><a href="/my/surveys">Back to my surveys</a></p></div>
+{% else %}
+<p class="lead">{{ assignment.instrument_id }} (version {{ assignment.instrument_version }}){% if assignment.due_at %}, due {{ assignment.due_at[:10] }}{% endif %}.</p>
+<form method="post" action="/my/surveys/{{ assignment.id }}" class="card">
+  {{ csrf_field(csrf) }}
+  {% for key, spec in questions %}
+  <fieldset><legend>Question {{ loop.index }} ({{ key }})</legend>
+    <div class="actions">{% for v in range(spec.min, spec.max + 1) %}<span class="check"><input type="radio" id="{{ key }}-{{ v }}" name="q_{{ key }}" value="{{ v }}"><label for="{{ key }}-{{ v }}">{{ v }}</label></span>{% endfor %}</div>
+  </fieldset>
+  {% endfor %}
+  <p class="hint">{{ spec_hint if spec_hint is defined else "0 = not at all; higher numbers = more often." }}</p>
+  <button type="submit" name="action" value="save" class="secondary" formnovalidate>Save and finish later</button>
+  {{ confirm("submit", reason=False) }}
+  <button type="submit" name="action" value="submit">Submit answers</button>
+</form>
+{% endif %}
+{% endblock %}

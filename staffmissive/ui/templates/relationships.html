@@ -1,0 +1,22 @@
+{# Copyright 2026 Roy Woods #}
+{% extends "base.html" %}
+{% from "macros.html" import csrf_field, confirm %}
+{% block content %}
+<form method="post" action="/admin/relationships/new" class="card">
+  <h2>Add a care relationship</h2>
+  {{ csrf_field(csrf) }}
+  <label for="provider_id">Clinician</label>
+  <select id="provider_id" name="provider_id" required>{% for p in clinicians %}<option value="{{ p.id }}">{{ p.id }} ({{ p.role }})</option>{% endfor %}</select>
+  <label for="patient_id">Patient</label>
+  <select id="patient_id" name="patient_id" required>{% for p in patients %}<option value="{{ p.id }}">{{ p.id }}</option>{% endfor %}</select>
+  <button type="submit">Add relationship</button>
+</form>
+<nav class="tabs" aria-label="Relationship filter"><a href="/admin/relationships"{% if not include %} aria-current="page"{% endif %}>Active</a><a href="/admin/relationships?all=1"{% if include %} aria-current="page"{% endif %}>Including ended</a></nav>
+<div class="table-wrap"><table>
+  <caption>{{ relationships|length }} relationship(s) in your organization</caption>
+  <thead><tr><th scope="col">#</th><th scope="col">Clinician</th><th scope="col">Patient</th><th scope="col">Since (UTC)</th><th scope="col">Status</th></tr></thead>
+  <tbody>{% for r in relationships %}<tr><td>{{ r.id }}</td><td>{{ r.provider_id }}</td><td>{{ r.patient_id }}</td><td>{{ r.created_at[:10] }}</td>
+    <td>{% if r.active %}<form method="post" action="/admin/relationships/{{ r.id }}/end">{{ csrf_field(csrf) }}{{ confirm("end-%d"|format(r.id), reason=False) }}<button type="submit" class="danger">End relationship</button></form>{% else %}ended {{ (r.ended_at or "")[:10] }}{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5">No relationships.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

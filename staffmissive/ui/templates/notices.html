@@ -1,0 +1,6 @@
+{# Copyright 2026 Roy Woods #}
+{% extends "base.html" %}
+{% block content %}
+{% for n in notices %}<div class="card"><p class="meta muted">{{ n.created_at[:16]|replace("T", " ") }} UTC</p><p>{{ n.text }}</p></div>
+{% else %}<div class="card"><p>You have no notices.</p></div>{% endfor %}
+{% endblock %}

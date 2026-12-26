@@ -1,0 +1,27 @@
+{# Copyright 2026 Roy Woods #}
+{% extends "base.html" %}
+{% from "macros.html" import csrf_field, confirm, status_pill %}
+{% block content %}
+<nav class="tabs" aria-label="Alert filter"><a href="/worklist"{% if not include %} aria-current="page"{% endif %}>Open alerts</a><a href="/worklist?all=1"{% if include %} aria-current="page"{% endif %}>All alerts</a></nav>
+<div class="table-wrap"><table>
+  <caption>Alerts addressed to you ({{ alerts|length }})</caption>
+  <thead><tr><th scope="col">Priority</th><th scope="col">Kind</th><th scope="col">Patient</th><th scope="col">Raised (UTC)</th><th scope="col">Action</th></tr></thead>
+  <tbody>{% for a in alerts %}<tr>
+    <td><span class="pill {{ 'bad' if a.priority in ('urgent', 'high') else 'warn' }}">{{ a.priority }}</span></td>
+    <td>{{ a.kind|replace("_", " ") }}</td><td>{{ a.patient_id or "-" }}</td><td>{{ a.created_at[:16]|replace("T", " ") }}</td>
+    <td>{% if a.acknowledged_at %}acknowledged {{ a.acknowledged_at[:16]|replace("T", " ") }}{% else %}
+      <form method="post" action="/alerts/{{ a.id }}/acknowledge">{{ csrf_field(csrf) }}{{ confirm("ack-%d"|format(a.id), reason=False) }}<button type="submit" class="secondary">Acknowledge</button></form>{% endif %}</td>
+  </tr>{% else %}<tr><td colspan="5">No alerts.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if assignments is defined and "results.read" in user.get("capabilities", ()) %}
+<div class="table-wrap"><table>
+  <caption>Surveys you assigned ({{ assignments|length }})</caption>
+  <thead><tr><th scope="col">#</th><th scope="col">Patient</th><th scope="col">Survey</th><th scope="col">Status</th><th scope="col">Due (UTC)</th><th scope="col">Result</th></tr></thead>
+  <tbody>{% for a in assignments %}<tr>
+    <td>{{ a.id }}</td><td><a href="/patients/{{ a.patient_id }}">{{ a.patient_id }}</a></td><td>{{ a.instrument_id }} v{{ a.instrument_version }}</td>
+    <td>{{ status_pill(a.status) }}</td><td>{{ (a.due_at or "-")[:10] }}</td>
+    <td>{% if a.has_result %}<a href="/assignments/{{ a.id }}/result">View result</a>{% elif a.status == "assigned" %}<form method="post" action="/assignments/{{ a.id }}/cancel">{{ csrf_field(csrf) }}{{ confirm("cancel-%d"|format(a.id), reason=False) }}<button type="submit" class="danger">Cancel</button></form>{% else %}-{% endif %}</td>
+  </tr>{% else %}<tr><td colspan="6">You have not assigned any surveys.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}
+{% endblock %}

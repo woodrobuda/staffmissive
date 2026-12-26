@@ -1,0 +1,11 @@
+{# Copyright 2026 Roy Woods #}
+{% extends "base.html" %}
+{% block content %}
+<p class="hint">Only patients with an active care relationship with you are listed.</p>
+<div class="table-wrap"><table>
+  <caption>{{ patients|length }} patient(s)</caption>
+  <thead><tr><th scope="col">Patient id</th><th scope="col">Organization</th></tr></thead>
+  <tbody>{% for p in patients %}<tr><td><a href="/patients/{{ p.id }}">{{ p.id }}</a></td><td>{{ p.organization_id }}</td></tr>
+  {% else %}<tr><td colspan="2">No patients are assigned to you.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

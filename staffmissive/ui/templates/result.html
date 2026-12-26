@@ -1,0 +1,15 @@
+{# Copyright 2026 Roy Woods #}
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <dl>
+    <dt>Patient</dt><dd><a href="/patients/{{ result.patient_id }}">{{ result.patient_id }}</a></dd>
+    <dt>Instrument version</dt><dd>{{ result.instrument_version }}</dd>
+    <dt>Score</dt><dd>{{ result.score }}</dd>
+    <dt>Submitted (UTC)</dt><dd>{{ result.submitted_at[:16]|replace("T", " ") }}</dd>
+    <dt>Review status</dt><dd>{{ result.review_status }}{% if result.reviewed_by %} ({{ result.reviewed_by }}){% endif %}</dd>
+  </dl>
+  <p class="hint">{{ result.notice }}</p>
+  <p class="hint">Opening this page records you as the reviewer in the audit trail.</p>
+</div>
+{% endblock %}

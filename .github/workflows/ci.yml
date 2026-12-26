@@ -1,0 +1,96 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install --require-hashes -r requirements-dev.txt -r requirements-ui.txt
+      - run: ruff check . && ruff format --check .
+      - run: mypy
+      - run: bandit -q -c pyproject.toml -r staffmissive
+      - run: pip-audit --strict -r requirements.txt && pip-audit --strict -r requirements-ai.txt && pip-audit --strict -r requirements-ui.txt
+      - run: pytest --cov --cov-report=term --cov-report=xml
+  python-reference-frozen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Confirm product Python application code was not altered
+        run: |
+          base_sha="${{ github.event.pull_request.base.sha }}"
+          if [ -z "$base_sha" ]; then
+            base_sha="$(git rev-parse origin/main)"
+          fi
+          git diff --quiet "$base_sha" HEAD -- staffmissive migrations tests/conftest.py \
+            tests/test_ai_adapter.py tests/test_ai_core.py tests/test_ai_kill_switch.py \
+            tests/test_ai_staff_assist.py tests/test_audit_append_only_pg.py tests/test_auth.py \
+            tests/test_authz.py tests/test_content_approval.py tests/test_crypto_audit.py \
+            tests/test_guidopress_and_retention.py tests/test_hardening.py tests/test_idempotency.py \
+            tests/test_migrations.py tests/test_optional_features.py tests/test_org_config_roles.py \
+            tests/test_pentest_static_20261101.py tests/test_safety_flows.py tests/test_web_ui.py \
+            tests/test_workflows.py
+  rust:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: stable
+          components: rustfmt, clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --all-features -- -D warnings
+      - run: cargo test --all-features
+      - run: cargo run --all-features --bin staffmissive-parity -- --check
+      - run: cargo install cargo-audit cargo-deny --locked
+      - run: cargo audit --deny warnings
+      - run: cargo deny check
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build -t staffmissive:ci .
+  # FIND-20261101-001: prove on a real PostgreSQL that the runtime role cannot tamper with the audit chain.
+  postgres-migrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: staffmissive
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-only-not-a-secret
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      APP_ENV: test
+      STAFFMISSIVE_TEST_POSTGRES_URL: postgresql+psycopg://postgres:ci-only-not-a-secret@localhost:5432/staffmissive
+      PGPASSWORD: ci-only-not-a-secret
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install --require-hashes -r requirements-dev.txt -r requirements-ui.txt
+      - name: Create runtime role
+        run: psql -h localhost -U postgres -d staffmissive -c "CREATE ROLE staffmissive_app LOGIN PASSWORD 'ci-app-not-a-secret'"
+      - name: Append-only enforcement (runtime role + triggers), upgrade and downgrade; must not skip
+        run: |
+          set -o pipefail
+          pytest --no-cov -rs tests/test_audit_append_only_pg.py | tee pg-tests.txt
+          if grep -q SKIPPED pg-tests.txt; then echo "Postgres tests were skipped"; exit 1; fi

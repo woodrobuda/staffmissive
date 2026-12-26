@@ -1,0 +1,59 @@
+name: security-scan
+
+# Free scanners that work on private repos without GitHub Advanced Security.
+# Findings fail the job; nothing is uploaded to code scanning.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan full git history for secrets
+        run: docker run --rm -v "$PWD:/repo" -w /repo zricethezav/gitleaks:latest git --redact --verbose /repo
+
+  semgrep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Semgrep (Python, security audit, secrets)
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep:latest \
+            semgrep scan --config p/python --config p/security-audit --config p/secrets \
+            --error --metrics=off
+
+  osv-scanner:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check dependencies against OSV vulnerability database
+        run: docker run --rm -v "$PWD:/src" -w /src ghcr.io/google/osv-scanner:latest scan source -r /src
+
+  trivy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Trivy filesystem scan (vulns, misconfig, secrets)
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src aquasec/trivy:latest fs \
+            --scanners vuln,misconfig,secret --severity HIGH,CRITICAL \
+            --ignore-unfixed --exit-code 1 /src

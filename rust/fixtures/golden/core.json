@@ -1,0 +1,591 @@
+[
+  {
+    "body_out": {
+      "status": "ok",
+      "version": "1.0.0"
+    },
+    "method": "GET",
+    "path": "/health",
+    "status": 200,
+    "user": null
+  },
+  {
+    "body_out": {
+      "status": "ready"
+    },
+    "method": "GET",
+    "path": "/ready",
+    "status": 200,
+    "user": null
+  },
+  {
+    "body_out": {
+      "capabilities": [
+        "ai.assist",
+        "content.approve",
+        "messages.read",
+        "messages.send",
+        "patients.list",
+        "results.read",
+        "surveys.assign",
+        "threads.create"
+      ],
+      "id": "provider-1",
+      "organization_id": "clinic-1",
+      "role": "provider"
+    },
+    "method": "GET",
+    "path": "/me",
+    "status": 200,
+    "user": "provider-1"
+  },
+  {
+    "body_out": [
+      {
+        "id": "patient-1",
+        "organization_id": "clinic-1"
+      }
+    ],
+    "method": "GET",
+    "path": "/provider/patients",
+    "status": 200,
+    "user": "provider-1"
+  },
+  {
+    "body": {
+      "idempotency_key": "assign-0001",
+      "patient_id": "patient-1"
+    },
+    "body_out": {
+      "due_at": null,
+      "id": 1,
+      "idempotent_replay": false,
+      "instrument_id": "wellbeing-demo",
+      "instrument_version": 1,
+      "status": "assigned"
+    },
+    "method": "POST",
+    "path": "/surveys/wellbeing-demo/assignments",
+    "status": 200,
+    "user": "provider-1"
+  },
+  {
+    "body": {
+      "idempotency_key": "assign-0001",
+      "patient_id": "patient-1"
+    },
+    "body_out": {
+      "due_at": null,
+      "id": 1,
+      "idempotent_replay": true,
+      "instrument_id": "wellbeing-demo",
+      "instrument_version": 1,
+      "status": "assigned"
+    },
+    "method": "POST",
+    "path": "/surveys/wellbeing-demo/assignments",
+    "status": 200,
+    "user": "provider-1"
+  },
+  {
+    "body_out": {
+      "due_at": null,
+      "id": 1,
+      "idempotent_replay": false,
+      "instrument_id": "wellbeing-demo",
+      "instrument_version": 1,
+      "questions": {
+        "q1": {
+          "max": 4,
+          "min": 0
+        },
+        "q2": {
+          "max": 4,
+          "min": 0
+        }
+      },
+      "status": "assigned"
+    },
+    "method": "GET",
+    "path": "/patient/assignments/1",
+    "status": 200,
+    "user": "patient-1"
+  },
+  {
+    "body": {
+      "answers": {
+        "q1": 2
+      },
+      "last_item": "q1"
+    },
+    "body_out": {
+      "answered": 1,
+      "assignment_id": 1,
+      "total": 2
+    },
+    "method": "POST",
+    "path": "/assignments/1/progress",
+    "status": 200,
+    "user": "patient-1"
+  },
+  {
+    "body": {
+      "answers": {
+        "q1": 2,
+        "q2": 3
+      }
+    },
+    "body_out": {
+      "id": 1,
+      "idempotent_replay": false,
+      "notice": "Fictional demonstration score; synthetic data only; not for clinical use.",
+      "score": 5
+    },
+    "method": "POST",
+    "path": "/assignments/1/responses",
+    "status": 200,
+    "user": "patient-1"
+  },
+  {
+    "body_out": {
+      "answers_fingerprint": "c6cc148d6e75f185295f11f98577c532542c0cab563634742f10ac2bd1eb3707",
+      "assignment_id": 1,
+      "instrument_version": 1,
+      "notice": "Fictional demonstration score; synthetic data only; not for clinical use.",
+      "patient_id": "patient-1",
+      "review_status": "patient-reported, not reviewed",
+      "reviewed_by": "provider-1",
+      "score": 5,
+      "submitted_at": "2026-12-19T07:52:16.113253+00:00"
+    },
+    "method": "GET",
+    "path": "/provider/assignments/1/result",
+    "status": 200,
+    "user": "provider-1"
+  },
+  {
+    "body_out": [
+      {
+        "due_at": null,
+        "id": 1,
+        "idempotent_replay": false,
+        "instrument_id": "wellbeing-demo",
+        "instrument_version": 1,
+        "status": "completed"
+      }
+    ],
+    "method": "GET",
+    "path": "/patient/assignments",
+    "status": 200,
+    "user": "patient-1"
+  },
+  {
+    "body": {
+      "body": "How are you feeling today?",
+      "patient_id": "patient-1",
+      "subject": "Check-in"
+    },
+    "body_out": {
+      "created_at": "2026-12-19T07:52:16.132011Z",
+      "emergency_notice": "Not for emergencies. If you are in danger or having a medical emergency, call 911. For a mental health crisis, call or text 988. Messages are not monitored for emergencies.",
+      "id": 1,
+      "patient_id": "patient-1",
+      "provider_id": "provider-1",
+      "subject": "Check-in"
+    },
+    "method": "POST",
+    "path": "/messages/threads",
+    "status": 200,
+    "user": "provider-1"
+  },
+  {
+    "body_out": [
+      {
+        "created_at": "2026-12-19T07:52:16.132011Z",
+        "emergency_notice": "Not for emergencies. If you are in danger or having a medical emergency, call 911. For a mental health crisis, call or text 988. Messages are not monitored for emergencies.",
+        "id": 1,
+        "patient_id": "patient-1",
+        "provider_id": "provider-1",
+        "subject": "Check-in"
+      }
+    ],
+    "method": "GET",
+    "path": "/messages/threads",
+    "status": 200,
+    "user": "provider-1"
+  },
+  {
+    "body_out": [
+      {
+        "body": "How are you feeling today?",
+        "created_at": "2026-12-19T07:52:16.133327Z",
+        "id": 1,
+        "sender_id": "provider-1"
+      }
+    ],
+    "method": "GET",
+    "path": "/messages/threads/1/messages",
+    "status": 200,
+    "user": "patient-1"
+  },
+  {
+    "body": {
+      "body": "Doing well, thank you."
+    },
+    "body_out": {
+      "emergency_notice": "Not for emergencies. If you are in danger or having a medical emergency, call 911. For a mental health crisis, call or text 988. Messages are not monitored for emergencies.",
+      "id": 2,
+      "thread_id": 1
+    },
+    "method": "POST",
+    "path": "/messages/threads/1/messages",
+    "status": 200,
+    "user": "patient-1"
+  },
+  {
+    "body_out": {
+      "detail": "Thread not found"
+    },
+    "method": "GET",
+    "path": "/messages/threads/1/messages",
+    "status": 404,
+    "user": "provider-2"
+  },
+  {
+    "body_out": [
+      {
+        "id": "patient-2",
+        "organization_id": "clinic-1"
+      }
+    ],
+    "method": "GET",
+    "path": "/provider/patients",
+    "status": 200,
+    "user": "provider-2"
+  },
+  {
+    "body_out": {
+      "checked": 12,
+      "first_bad_id": null,
+      "valid": true
+    },
+    "method": "GET",
+    "path": "/admin/audit/verify",
+    "status": 200,
+    "user": "admin-1"
+  },
+  {
+    "body_out": {
+      "emergency_notice": "Not for emergencies. If you are in danger or having a medical emergency, call 911. For a mental health crisis, call or text 988. Messages are not monitored for emergencies.",
+      "locked_minimums": {
+        "ai_self_identification": "Any automated/AI participant must identify itself as automated.",
+        "audit_logging": "Access to patient data and every configuration change are audit logged.",
+        "clinician_approval_before_publishing": "Patient-facing content requires clinician approval before patients can see it.",
+        "clinician_departure_reassignment": "A departing clinician's open work must be reassigned to a named colleague before access is removed, and affected patients receive a care-team-change notice.",
+        "crisis_handoff": "Crisis resources (988/911) are always shown on patient messaging surfaces and on self-harm survey answers.",
+        "no_ai_drafted_dosing": "Automated actors may never draft or send dosing instructions; delegated (AI) tokens cannot send messages."
+      }
+    },
+    "method": "GET",
+    "path": "/safety/minimums",
+    "status": 200,
+    "user": "admin-1"
+  },
+  {
+    "body_out": {
+      "accepted_at": null,
+      "accepted_by": null,
+      "accepted_by_name": null,
+      "accepted_by_title": null,
+      "ai_features": {
+        "ai_features": "disabled",
+        "deployment_enabled": false,
+        "endpoint_is_local": true,
+        "include_sensitive_messages": false,
+        "label": "AI-drafted \u2014 review before sending",
+        "model": null,
+        "never": [
+          "sends messages",
+          "books or changes appointments",
+          "joins video visits",
+          "infers patient understanding",
+          "produces pre-send warnings (those stay rule-based)",
+          "drafts dosing instructions",
+          "reads attachments"
+        ],
+        "org_enabled": false,
+        "patient_default": "opted_out",
+        "provider": null,
+        "staff_side_only": true
+      },
+      "configured": false,
+      "locked_minimums": [
+        "ai_self_identification",
+        "audit_logging",
+        "clinician_approval_before_publishing",
+        "clinician_departure_reassignment",
+        "crisis_handoff",
+        "no_ai_drafted_dosing"
+      ],
+      "organization_id": "clinic-1",
+      "settings": {
+        "ai_disclosure_labels": true,
+        "ai_include_sensitive_messages": false,
+        "appointments_mode": "none",
+        "attachment_max_bytes": 5242880,
+        "break_glass_max_minutes": 60,
+        "clinical_safety_reviewer_id": null,
+        "content_review_months": 12,
+        "features": {
+          "ai_staff_assist": false,
+          "break_glass": false,
+          "care_plan_reminders": false,
+          "feedback_channel": false,
+          "home_readings": false,
+          "machine_translation": false,
+          "patient_attachments": false,
+          "patient_trend_view": false,
+          "research_export": false,
+          "social_needs_screening": false,
+          "video_visits": false
+        },
+        "incomplete_survey_flag_threshold": 2,
+        "patient_ai_opt_out_default": true,
+        "patient_experience_contact_id": null,
+        "privacy_officer_id": null,
+        "record_retention_years": 6,
+        "role_restrictions": {},
+        "safety_contact_id": null,
+        "scheduling_url": null,
+        "teen_proxy_visibility": "strict",
+        "unreviewed_alert_hours": 72,
+        "video_visit_url": null
+      },
+      "settings_sha256": "0a2f071c59f17f0d36fa78f98527c4b6d7c46ef7e9c159000018ed1d421cc890",
+      "version": 0
+    },
+    "method": "GET",
+    "path": "/admin/org-config",
+    "status": 200,
+    "user": "admin-1"
+  },
+  {
+    "body_out": {
+      "ai_features": "disabled",
+      "deployment_enabled": false,
+      "endpoint_is_local": true,
+      "include_sensitive_messages": false,
+      "label": "AI-drafted \u2014 review before sending",
+      "model": null,
+      "never": [
+        "sends messages",
+        "books or changes appointments",
+        "joins video visits",
+        "infers patient understanding",
+        "produces pre-send warnings (those stay rule-based)",
+        "drafts dosing instructions",
+        "reads attachments"
+      ],
+      "org_enabled": false,
+      "patient_default": "opted_out",
+      "provider": null,
+      "staff_side_only": true
+    },
+    "method": "GET",
+    "path": "/staff/ai/status",
+    "status": 200,
+    "user": "provider-1"
+  },
+  {
+    "body": {
+      "idempotency_key": "assign-phq1",
+      "patient_id": "patient-1"
+    },
+    "body_out": {
+      "due_at": null,
+      "id": 2,
+      "idempotent_replay": false,
+      "instrument_id": "phq-9",
+      "instrument_version": 1,
+      "status": "assigned"
+    },
+    "method": "POST",
+    "path": "/surveys/phq-9/assignments",
+    "status": 200,
+    "user": "provider-1"
+  },
+  {
+    "body": {
+      "answers": {
+        "q1": 0,
+        "q2": 0,
+        "q3": 0,
+        "q4": 0,
+        "q5": 0,
+        "q6": 0,
+        "q7": 0,
+        "q8": 0,
+        "q9": 1
+      }
+    },
+    "body_out": {
+      "crisis": {
+        "care_team_notified": true,
+        "message": "If you are thinking about hurting yourself, call or text 988 now (Suicide & Crisis Lifeline). If you are in immediate danger, call 911.",
+        "resources": [
+          {
+            "contact": "988",
+            "name": "988 Suicide & Crisis Lifeline"
+          },
+          {
+            "contact": "911",
+            "name": "Emergency"
+          }
+        ],
+        "show": true
+      },
+      "id": 2,
+      "idempotent_replay": false,
+      "notice": "Thank you. Your care team will review your answers."
+    },
+    "method": "POST",
+    "path": "/assignments/2/responses",
+    "status": 200,
+    "user": "patient-1"
+  },
+  {
+    "body_out": [
+      {
+        "acknowledged_at": null,
+        "created_at": "2026-12-19T07:52:16.218238+00:00",
+        "detail": {
+          "assignment_id": 2,
+          "instrument_id": "phq-9"
+        },
+        "id": 1,
+        "kind": "self_harm_item",
+        "patient_id": "patient-1",
+        "priority": "urgent",
+        "ref": "assignment:2"
+      }
+    ],
+    "method": "GET",
+    "path": "/staff/alerts",
+    "status": 200,
+    "user": "provider-1"
+  },
+  {
+    "body_out": {
+      "bands": [
+        {
+          "label": "minimal",
+          "max": 4,
+          "min": 0
+        },
+        {
+          "label": "mild",
+          "max": 9,
+          "min": 5
+        },
+        {
+          "label": "moderate",
+          "max": 14,
+          "min": 10
+        },
+        {
+          "label": "moderately severe",
+          "max": 19,
+          "min": 15
+        },
+        {
+          "label": "severe",
+          "max": 27,
+          "min": 20
+        }
+      ],
+      "instrument": "PHQ-9",
+      "label": "Not a diagnosis. Published severity bands shown for clinician reference only.",
+      "minimal_important_difference": 5,
+      "points": [
+        {
+          "assignment_id": 2,
+          "band": "minimal",
+          "change_from_previous": null,
+          "instrument_version": 1,
+          "meets_mid": false,
+          "review_status": "patient-reported, not reviewed",
+          "score": 1,
+          "submitted_at": "2026-12-19T07:52:16.215761+00:00"
+        }
+      ]
+    },
+    "method": "GET",
+    "path": "/provider/patients/patient-1/trends/phq-9",
+    "status": 200,
+    "user": "provider-1"
+  },
+  {
+    "body_out": [
+      {
+        "id": "gad-7",
+        "scoring": "gad7",
+        "title": "GAD-7",
+        "version": 1
+      },
+      {
+        "id": "phq-9",
+        "scoring": "phq9",
+        "title": "PHQ-9",
+        "version": 1
+      },
+      {
+        "id": "wellbeing-demo",
+        "scoring": null,
+        "title": "Fictional Wellbeing Check-in",
+        "version": 1
+      }
+    ],
+    "method": "GET",
+    "path": "/provider/instruments",
+    "status": 200,
+    "user": "provider-1"
+  },
+  {
+    "body_out": [
+      {
+        "active": true,
+        "created_at": "2026-12-19T07:52:16.044955+00:00",
+        "ended_at": null,
+        "id": 1,
+        "patient_id": "patient-1",
+        "provider_id": "provider-1"
+      },
+      {
+        "active": true,
+        "created_at": "2026-12-19T07:52:16.044957+00:00",
+        "ended_at": null,
+        "id": 2,
+        "patient_id": "patient-2",
+        "provider_id": "provider-2"
+      }
+    ],
+    "method": "GET",
+    "path": "/admin/care-relationships",
+    "status": 200,
+    "user": "admin-1"
+  },
+  {
+    "body": {
+      "body": "y",
+      "patient_id": "patient-2",
+      "subject": "x"
+    },
+    "body_out": {
+      "detail": "Patient not found"
+    },
+    "method": "POST",
+    "path": "/messages/threads",
+    "status": 404,
+    "user": "provider-1"
+  }
+]

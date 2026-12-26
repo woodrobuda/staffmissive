@@ -1,0 +1,23 @@
+{# Copyright 2026 Roy Woods #}
+{% extends "base.html" %}
+{% from "macros.html" import csrf_field %}
+{% block content %}
+{% if thread %}<p class="lead">{{ thread.subject|unescape }} · patient {{ thread.patient_id }} · clinician {{ thread.provider_id }}</p>{% endif %}
+<section aria-label="Messages">
+{% for m in messages %}
+<article class="msg{% if m.sender_id == user.user_id %} mine{% endif %}">
+  <p class="meta">{{ m.sender_id }} · {{ m.created_at[:16]|replace("T", " ") }} UTC</p>
+  <p class="prose">{{ m.body|unescape if m.body is not none else "(message removed)" }}</p>
+</article>
+{% endfor %}
+</section>
+{% if can_send %}
+<form method="post" action="/messages/{{ thread_id }}/reply" class="card">
+  {{ csrf_field(csrf) }}
+  <label for="body">Reply</label><textarea id="body" name="body" required maxlength="4000"></textarea>
+  {% if not user.has("patient") %}<p class="check"><input type="checkbox" id="sensitive" name="sensitive" value="yes"><label for="sensitive">Label as sensitive (hidden from proxies)</label></p>{% endif %}
+  <button type="submit">Send reply</button>
+  <p class="hint">Not for emergencies. Call 911, or call or text 988 in a mental health crisis.</p>
+</form>
+{% endif %}
+{% endblock %}

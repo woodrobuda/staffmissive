@@ -1,0 +1,66 @@
+# Local/staging-style stack. No secrets are hardcoded: all come from .env (git-ignored) or your secret store.
+x-api-env: &api-env
+  APP_ENV: ${APP_ENV:-development}
+  STAFFMISSIVE_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:?set}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-staffmissive}
+  STAFFMISSIVE_ALLOW_DEMO_IDENTITY: ${STAFFMISSIVE_ALLOW_DEMO_IDENTITY:-false}
+  STAFFMISSIVE_SEED_DEMO_DATA: ${STAFFMISSIVE_SEED_DEMO_DATA:-false}
+  STAFFMISSIVE_OIDC_ISSUER: ${STAFFMISSIVE_OIDC_ISSUER:-}
+  STAFFMISSIVE_OIDC_AUDIENCE: ${STAFFMISSIVE_OIDC_AUDIENCE:-}
+  STAFFMISSIVE_OIDC_JWKS_URL: ${STAFFMISSIVE_OIDC_JWKS_URL:-}
+  STAFFMISSIVE_ENCRYPTION_KEYS: ${STAFFMISSIVE_ENCRYPTION_KEYS:?set STAFFMISSIVE_ENCRYPTION_KEYS}
+  STAFFMISSIVE_FINGERPRINT_KEY: ${STAFFMISSIVE_FINGERPRINT_KEY:?set STAFFMISSIVE_FINGERPRINT_KEY}
+  STAFFMISSIVE_CORS_ORIGINS: ${STAFFMISSIVE_CORS_ORIGINS:-}
+  STAFFMISSIVE_GUIDOPRESS_BASE_URL: ${STAFFMISSIVE_GUIDOPRESS_BASE_URL:-}
+
+x-hardening: &hardening
+  read_only: true
+  tmpfs: ["/tmp"]
+  cap_drop: ["ALL"]
+  security_opt: ["no-new-privileges:true"]
+
+# FIND-20261101-001: `migrate` connects as the schema owner ($POSTGRES_USER); `api` connects as the
+# least-privilege `staffmissive_app` role, which cannot UPDATE/DELETE/TRUNCATE audit_events.
+x-migrate-env: &migrate-env
+  <<: *api-env
+  STAFFMISSIVE_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:?set}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-staffmissive}
+
+x-runtime-env: &runtime-env
+  <<: *api-env
+  STAFFMISSIVE_DATABASE_URL: postgresql+psycopg://staffmissive_app:${STAFFMISSIVE_APP_DB_PASSWORD:?set STAFFMISSIVE_APP_DB_PASSWORD}@db:5432/${POSTGRES_DB:-staffmissive}
+
+services:
+  db:
+    image: postgres:16-alpine@sha256:0cefaabd882e42bcb2a2f3dc56d3ce4770560ba62fd7f197f1a2e008fd5731ab
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-staffmissive}
+      POSTGRES_USER: ${POSTGRES_USER:?set}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      STAFFMISSIVE_APP_DB_PASSWORD: ${STAFFMISSIVE_APP_DB_PASSWORD:?set STAFFMISSIVE_APP_DB_PASSWORD}
+    volumes:
+      - staffmissive_pg:/var/lib/postgresql/data
+      - ./deploy/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # not published to the host
+
+  migrate:
+    build: .
+    command: ["alembic", "upgrade", "head"]
+    environment: *migrate-env
+    depends_on: { db: { condition: service_healthy } }
+    <<: *hardening
+
+  api:
+    build: .
+    environment: *runtime-env
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    <<: *hardening
+
+volumes:
+  staffmissive_pg:

@@ -1,0 +1,10 @@
+-c requirements.txt
+-r requirements.in
+# Optional AI layer, so its tests run in CI (see requirements-ai.in).
+mcp>=2.3,<3
+pytest
+pytest-cov
+ruff
+mypy
+bandit
+pip-audit

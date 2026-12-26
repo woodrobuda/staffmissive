@@ -1,0 +1,25 @@
+# Third-Party Notices
+
+Copyright 2026 Roy Woods
+
+This repository is licensed under the Apache License, Version 2.0. It depends on
+third-party packages installed from PyPI and crates.io at build or runtime; none
+of those third-party packages are vendored in this repository.
+
+## LGPL-3.0 Dependency Notice
+
+- **`psycopg` / `psycopg-binary`** (PostgreSQL adapter for Python, referenced in
+  `requirements.in` and `requirements.txt`): licensed under the **GNU Lesser General
+  Public License v3.0 (LGPL-3.0-only)**.
+  - This repository does **not** vendor `psycopg` or `psycopg-binary`.
+  - Users installing or redistributing binary environments that include
+    `psycopg` or `psycopg-binary` (including bundled shared libraries such as
+    `libpq`, `libssl`, and `libcrypto`) must comply with the LGPL-3.0 license
+    terms and any applicable notices for those third-party packages.
+
+## Other Dependencies
+
+All other direct Python dependencies (FastAPI, SQLAlchemy, Alembic, Pydantic,
+cryptography, etc.) and Rust crate dependencies (Axum, Rusqlite, AES/CBC/HMAC,
+Serde, Tokio, etc., enforced via `rust/deny.toml`) are installed under their
+respective permissive open-source licenses (MIT, Apache-2.0, BSD, ISC, MPL-2.0, etc.).

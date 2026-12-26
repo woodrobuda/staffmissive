@@ -1,0 +1,24 @@
+{# Copyright 2026 Roy Woods #}
+{% extends "base.html" %}
+{% block content %}
+<p class="lead">Signed in as {{ user.user_id }} ({{ user.roles|join(", ") }}).</p>
+<p>This application is <strong>AI-enabled</strong>. Staff-side AI assistance (reply suggestions and thread summaries) is <strong>off</strong> unless the operator sets <code>STAFFMISSIVE_AI_ENABLED</code> and the organization enables <code>ai_staff_assist</code>. Patients never chat with an AI. See the user manual and <code>docs/AI.md</code>.</p>
+<ul class="stats">
+  {% for label, n, href in stats %}<li class="stat"><a href="/{{ href.lstrip('/') }}"><span class="num">{{ n }}</span><span class="label">{{ label }}</span></a></li>{% endfor %}
+</ul>
+<div class="card">
+  <h2>What you can do here</h2>
+  <ul>
+  {% if user.has("patient") %}
+    <li><a href="/my/surveys">Answer surveys</a> your care team sent you. You can save and come back later.</li>
+    <li><a href="/messages">Read and reply to messages</a> from your care team.</li>
+    <li>See <a href="/my/notices">notices</a> about your care.</li>
+  {% else %}
+    <li>Work through your <a href="/worklist">worklist</a>: alerts to acknowledge and survey results to review.</li>
+    {% if "patients.list" in user.get("capabilities", ()) %}<li>Open <a href="/patients">your patients</a> to assign surveys, review trends and start a conversation.</li>{% endif %}
+    {% if "care.manage" in user.get("capabilities", ()) %}<li>Manage <a href="/admin/relationships">care teams</a> (which clinician cares for which patient).</li>{% endif %}
+    {% if user.has("front_desk") %}<li>Appointment requests are handled through the API and are not part of this web UI yet.</li>{% endif %}
+  {% endif %}
+  </ul>
+</div>
+{% endblock %}
