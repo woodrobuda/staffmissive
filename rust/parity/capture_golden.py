@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture deterministic golden outputs from the frozen Python reference.
+"""Capture deterministic golden outputs from the Python reference for shared workflows.
 
 Synthetic fixtures only. No real PHI. Survey instrument item text is never recorded.
 Copyright 2026 Roy Woods.

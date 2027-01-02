@@ -53,6 +53,11 @@ class Settings(BaseSettings):
 
     staffmissive_seed_demo_data: bool = False
 
+    # Optional external patient channel. Off by default. This slice never makes a live call.
+    staffmissive_external_patient_channel: bool = False
+    staffmissive_external_patient_channel_url: str = ""
+    staffmissive_external_patient_channel_credential: str = ""
+
     # AI staff assistance (OFF by default; see docs/AI.md). Also needs the org feature `ai_staff_assist`.
     staffmissive_ai_enabled: bool = False
     staffmissive_ai_provider: str = Field(default="local", pattern="^(local|openai-compatible|openai|anthropic|fake)$")
@@ -133,6 +138,8 @@ class Settings(BaseSettings):
             problems.append("STAFFMISSIVE_ALLOW_DEMO_IDENTITY must be false outside development/test")
         if self.staffmissive_seed_demo_data:
             problems.append("STAFFMISSIVE_SEED_DEMO_DATA must be false outside development/test")
+        if self.staffmissive_external_patient_channel:
+            problems.append("STAFFMISSIVE_EXTERNAL_PATIENT_CHANNEL must stay false until a live adapter is implemented")
         for name in ("staffmissive_oidc_issuer", "staffmissive_oidc_audience", "staffmissive_oidc_jwks_url"):
             if not getattr(self, name):
                 problems.append(f"{name.upper()} is required")

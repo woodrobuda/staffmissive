@@ -30,6 +30,7 @@ from .auth import (
     reject_delegated,
     require_role,
 )
+from .channel import adapter_from_settings
 from .config import Settings, get_settings
 from .crypto import FieldCipher
 from .db import Database, utcnow
@@ -53,6 +54,7 @@ from .models import (
     Response,
     SurveyProgress,
 )
+from .pathway_routes import router as pathway_router
 from .policy import CLINICAL_ROLES, capabilities, require_capability
 from .sanitize import clean_text, escape_for_output
 from .schemas import (
@@ -151,6 +153,7 @@ def create_app(
     guidopress_transport: httpx.BaseTransport | None = None,
     malware_scanner: Callable[[bytes], bool] | None = None,
     ai_provider: staff_assist.Provider | None = None,
+    channel_adapter: Any | None = None,
 ) -> FastAPI:
     s = settings or get_settings()
     s.validate_for_startup()  # fail closed before anything else
@@ -191,6 +194,10 @@ def create_app(
     # Attachments fail closed: without a scanner hook, uploads are refused even if the org enables them.
     app.state.malware_scanner = malware_scanner
     app.state.ai_provider = ai_provider  # None = built from settings on use (only when AI is enabled)
+    app.state.channel_adapter = channel_adapter or adapter_from_settings(
+        enabled=s.staffmissive_external_patient_channel,
+        credential=s.staffmissive_external_patient_channel_credential,
+    )
     if s.staffmissive_oidc_issuer and s.staffmissive_oidc_audience and s.staffmissive_oidc_jwks_url:
         app.state.token_validator = TokenValidator(
             s,
@@ -1192,6 +1199,7 @@ def create_app(
 
     app.include_router(features_router)
     app.include_router(staff_ai_routes.router)
+    app.include_router(pathway_router)
     return app
 
 

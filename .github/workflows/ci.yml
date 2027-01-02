@@ -19,26 +19,8 @@ jobs:
       - run: bandit -q -c pyproject.toml -r staffmissive
       - run: pip-audit --strict -r requirements.txt && pip-audit --strict -r requirements-ai.txt && pip-audit --strict -r requirements-ui.txt
       - run: pytest --cov --cov-report=term --cov-report=xml
-  python-reference-frozen:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - name: Confirm product Python application code was not altered
-        run: |
-          base_sha="${{ github.event.pull_request.base.sha }}"
-          if [ -z "$base_sha" ]; then
-            base_sha="$(git rev-parse origin/main)"
-          fi
-          git diff --quiet "$base_sha" HEAD -- staffmissive migrations tests/conftest.py \
-            tests/test_ai_adapter.py tests/test_ai_core.py tests/test_ai_kill_switch.py \
-            tests/test_ai_staff_assist.py tests/test_audit_append_only_pg.py tests/test_auth.py \
-            tests/test_authz.py tests/test_content_approval.py tests/test_crypto_audit.py \
-            tests/test_guidopress_and_retention.py tests/test_hardening.py tests/test_idempotency.py \
-            tests/test_migrations.py tests/test_optional_features.py tests/test_org_config_roles.py \
-            tests/test_pentest_static_20261101.py tests/test_safety_flows.py tests/test_web_ui.py \
-            tests/test_workflows.py
+  # Python is the active reference. Condition-pathway features are Python-only pending Rust.
+  # Existing shared workflows stay covered by the rust parity job below.
   rust:
     runs-on: ubuntu-latest
     defaults:

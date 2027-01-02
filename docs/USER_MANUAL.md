@@ -17,6 +17,7 @@ This manual covers the Staffmissive web UI and the care-team mobile app in `mobi
 7. AI kill switch
 8. Glossary
 9. Mobile care-team app
+10. Condition pathway (synthetic demonstration)
 
 ## 1. Getting started and sign-in
 
@@ -358,6 +359,26 @@ Open **Security → Sync queue and conflicts**. For a conflict, choose **Retry a
 AI helpers are off by default and hidden when the backend reports AI disabled (`STAFFMISSIVE_AI_ENABLED` and the org `ai_staff_assist` feature). If you turn helpers on, a thread summary is advisory and read-only. Nothing is sent until you queue a normal reply yourself.
 
 The illustrated mobile manual, with Flutter screenshots of every major screen, is [mobile/docs/MOBILE_USER_MANUAL.md](../mobile/docs/MOBILE_USER_MANUAL.md) ([DOCX](../mobile/docs/MOBILE_USER_MANUAL.docx)).
+
+## 10. Condition pathway (synthetic demonstration)
+
+**Synthetic demonstration, not clinical decision support.** This walkthrough uses fictional lab values and fictional people. It is not a diagnosis and not for clinical care.
+
+A physician assistant uses the existing **nurse** role. Pathway pages are not yet in the web UI; staff use the API, and pathway alerts appear on the existing **Worklist**. Screenshots were not regenerated because the web UI pages did not change.
+
+1. An administrator enables the `condition_pathway` feature for the organisation.
+2. The administrator adds care relationships so the provider and nurse can see the synthetic patient.
+3. Education such as `diabetes-basics` is pinned and approved, as for other patient content.
+4. A developer or administrator runs the synthetic lab simulator for `lab-patient-1`. The static identity map attaches those results to `patient-1`.
+5. The protocol proposes flags for review. The care team sees content-free worklist alerts labelled as a synthetic demonstration.
+6. The provider or nurse confirms or dismisses a flag and records a reason.
+7. After confirmation, the clinician releases the results with a written message. Required education is assigned through the existing content-assignment flow.
+8. When the patient first views results or opens education, the care team sees a first-open alert. Opening material does not indicate understanding.
+9. If released material stays unopened past the protocol window, a worklist alert appears.
+
+Staffmissive is the patient channel for this slice. An optional outbound adapter for a later second channel stays off and does not send live traffic.
+
+See [PATHWAY.md](PATHWAY.md) for the developer walkthrough.
 
 ---
 

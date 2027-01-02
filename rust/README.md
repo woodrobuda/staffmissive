@@ -4,7 +4,7 @@ Copyright 2026 Roy Woods. Licensed under the Apache License, Version 2.0.
 
 > **SYNTHETIC DATA ONLY.** Research and non-clinical use. Not a medical device. Not validated for clinical use. Never hold real patient data (PHI). Demo scores are fictional arithmetic. Nothing here is a HIPAA compliance claim.
 
-The Python tree (`staffmissive/`) is the frozen reference implementation. This directory is the Rust port.
+The Python tree (`staffmissive/`) is the reference implementation. Condition-pathway features are Python-only pending this port. This directory is the Rust port of the shared collaboration workflows.
 
 ## Build and test
 

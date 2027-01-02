@@ -1,0 +1,49 @@
+# Copyright 2026 Roy Woods
+# Synthetic demonstration protocol. Not clinical decision support.
+# Thresholds are placeholders for a synthetic walkthrough; a clinical owner would pin a source guideline.
+protocol: diabetes-v1
+key: diabetes
+version: 1
+title: Diabetes pathway (synthetic demonstration)
+disclaimer: Synthetic demonstration, not clinical decision support
+condition:
+  system: http://snomed.info/sct
+  code: "73211009"
+  display: Diabetes mellitus
+signals:
+  observations:
+    - {name: hba1c, loinc: "4548-4", unit: "%", display: Hemoglobin A1c}
+    - {name: fasting_glucose, loinc: "1558-6", unit: "mg/dL", display: Fasting glucose}
+    - {name: egfr, loinc: "62238-1", unit: "mL/min/1.73m2", display: eGFR}
+    - {name: uacr, loinc: "9318-7", unit: "mg/g", display: Urine albumin/creatinine}
+flag_rule:
+  mode: rule_assisted
+  window_months: 6
+  criteria:
+    any_of:
+      - {observation: hba1c, op: ">=", value: 6.5, min_count: 2}
+      - {observation: fasting_glucose, op: ">=", value: 126, min_count: 2}
+  complication_flags:
+    - {name: reduced_egfr, observation: egfr, op: "<", value: 60, code: "80274001", display: Reduced eGFR signal}
+    - {name: raised_uacr, observation: uacr, op: ">=", value: 30, code: "312975006", display: Raised urine albumin signal}
+confirmation:
+  confirm_roles: [provider, nurse]
+  alert_roles: [provider, nurse]
+disclosure:
+  release_policy: clinician_released
+  channel: patient_channel
+education:
+  bundle:
+    - {slug: diabetes-basics, required: true}
+    - {slug: diabetes-nutrition, required: false}
+    - {slug: diabetes-videos, required: false, media: external_links}
+  assigned_by: [provider, nurse]
+engagement:
+  events: [results_viewed, education_opened]
+  alert_on_first: [results_viewed, education_opened]
+  open_within_days: 14
+  label: "Observed access only. Does not indicate understanding."
+follow_up:
+  education_visit_within_days: 14
+  repeat_labs: {observation: hba1c, after_months: 3}
+  content_review_months: 12

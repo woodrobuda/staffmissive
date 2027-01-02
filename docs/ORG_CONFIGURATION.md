@@ -18,6 +18,9 @@ aliases) is rejected with `422`.
 | `audit_logging` | Patient-data reads and every configuration change are audit logged. |
 | `no_ai_drafted_dosing` | Delegated (automated) tokens, identified by an RFC 8693 `act` claim, can never create threads or send messages. |
 | `clinician_departure_reassignment` | A departing clinician's open work is reassigned to a named colleague before their access is removed. |
+| `clinician_confirms_condition` | No automated principal can create a confirmed condition flag or move one to confirmed. |
+| `no_automatic_disclosure` | Pathway results and education are released only by an authenticated clinician action. |
+| `engagement_not_understanding` | Opening released material is observed access only and does not indicate understanding. |
 
 `GET /safety/minimums` returns the list and the emergency notice text to any signed-in user.
 
@@ -25,7 +28,7 @@ aliases) is rejected with `422`.
 
 - `features.*`: `break_glass`, `patient_attachments`, `feedback_channel`, `research_export`,
   `social_needs_screening`, `care_plan_reminders`, `video_visits`, `machine_translation`, `home_readings`,
-  `patient_trend_view`, `ai_staff_assist` (see `AI.md`). All **false**.
+  `patient_trend_view`, `ai_staff_assist` (see `AI.md`), `condition_pathway` (see `PATHWAY.md`). All **false**.
 - `appointments_mode`: **`none`** | `callback` | `scheduling_link` (needs `scheduling_url`, https). Nothing is
   ever booked automatically.
 - Named contacts (must be active staff in the org): `safety_contact_id`, `privacy_officer_id` (required for
@@ -41,7 +44,7 @@ aliases) is rejected with `422`.
 | Role | Capabilities |
 |---|---|
 | `provider` (clinician) | patients.list, results.read, surveys.assign, messages.read, messages.send, threads.create, ai.assist |
-| `nurse` (nurse / care coordinator) | patients.list, results.read, messages.read, messages.send, threads.create, ai.assist |
+| `nurse` (nurse / care coordinator; physician assistant maps here for now) | patients.list, results.read, messages.read, messages.send, threads.create, ai.assist |
 | `front_desk` | appointments.manage, contacts.read (no clinical content) |
 | `admin` | settings.manage, audit.verify, care.manage, content.pin, instruments.manage (no patient content) |
 

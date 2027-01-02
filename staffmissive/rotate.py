@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .crypto import FieldCipher
-from .models import Message, MessageThread, Response
+from .models import ConditionFlag, Message, MessageThread, Observation, PathwayRelease, Response
 
 
 def rotate_all(db: Session, cipher: FieldCipher, batch: int = 500) -> int:
@@ -15,6 +15,9 @@ def rotate_all(db: Session, cipher: FieldCipher, batch: int = 500) -> int:
         (Message, "body_ciphertext"),
         (MessageThread, "subject_ciphertext"),
         (Response, "answers_ciphertext"),
+        (Observation, "value_ciphertext"),
+        (ConditionFlag, "reason_ciphertext"),
+        (PathwayRelease, "message_ciphertext"),
     ):
         last = 0
         while True:

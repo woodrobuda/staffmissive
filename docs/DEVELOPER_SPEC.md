@@ -6,7 +6,7 @@ Copyright 2026 Roy Woods. Licensed under the Apache License, Version 2.0.
 
 ## Purpose
 
-This document specifies the Rust port under `rust/`. The Python package `staffmissive/` remains the frozen reference implementation. The port reproduces the reference workflows on synthetic fixtures and is checked by `staffmissive-parity --check`.
+This document specifies the Rust port under `rust/`. The Python package `staffmissive/` is the reference implementation. New condition-pathway features are implemented in Python first (PostgreSQL and OIDC). The Rust port is SQLite-only with stubbed OIDC and does not implement those pathway features yet. The port still reproduces the shared collaboration workflows on synthetic fixtures and is checked by `staffmissive-parity --check`.
 
 ## Layout
 
@@ -15,8 +15,8 @@ This document specifies the Rust port under `rust/`. The Python package `staffmi
 | `rust/` | Rust crate `staffmissive` |
 | `rust/src/` | Domain, HTTP, crypto, audit, optional AI |
 | `rust/fixtures/` | Synthetic fixtures and golden outputs captured from Python |
-| `rust/parity/capture_golden.py` | Captures golden JSON from the frozen Python reference |
-| `staffmissive/` | Frozen Python product (do not modify) |
+| `rust/parity/capture_golden.py` | Captures golden JSON from the Python reference for shared workflows |
+| `staffmissive/` | Python reference implementation, including Python-only pathway features |
 
 ## Runtime
 
@@ -39,6 +39,17 @@ The port implements the core collaboration workflows:
 - optional AI status (off by default)
 
 Survey instruments store item keys (`q1`…) and numeric ranges only. Item wording is supplied by the organization and is not present in core code or fixtures.
+
+## Python-only pathway features (pending Rust)
+
+The diabetes-v1 condition pathway (`docs/PATHWAY.md`) is implemented only in Python:
+
+- synthetic lab simulator, observations, protocol YAML, and rule-proposed `condition_flags`
+- clinician confirm/dismiss and clinician release of results plus approved education
+- first-open and unopened-window worklist alerts
+- disabled-by-default outbound patient-channel adapter (stub only; no live calls)
+
+These routes are outside the golden parity set. Existing shared scenarios must still pass. Org-config now includes `features.condition_pathway` (default false) and additional locked minimums so the shared `/admin/org-config` and `/safety/minimums` responses stay aligned.
 
 ## AI layer
 

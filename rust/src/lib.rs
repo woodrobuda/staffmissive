@@ -2,7 +2,7 @@
 //! staffmissive Rust port. Synthetic data only. Research / non-clinical use.
 //! Not a medical device. Not validated for clinical use. Never hold real PHI.
 //!
-//! The Python tree under `staffmissive/` remains the frozen reference implementation.
+//! The Python tree under `staffmissive/` is the reference implementation. Pathway features are Python-only pending this port.
 
 #![forbid(unsafe_code)]
 #![allow(clippy::too_many_arguments)]

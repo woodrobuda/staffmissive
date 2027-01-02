@@ -74,7 +74,7 @@ erDiagram
 
 ## guidopress integration
 
-guidopress (`woodrobuda/guidopress`, separate private repo) is the **intended content publisher**: it owns the
+guidopress (`woodrobuda/guidopress`, a separate repository) is the **intended content publisher**: it owns the
 draft → review → approve → publish workflow, separation of duties and content audit. staffmissive does
 **not** author, review or publish content. Its publishing boundary is deliberately minimal: a
 revision-pinned, read-only snapshot.

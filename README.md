@@ -118,7 +118,7 @@ Architecture: [mobile/ARCHITECTURE.md](mobile/ARCHITECTURE.md) · Threat model: 
 
 ## Documentation
 
-[Architecture](docs/ARCHITECTURE.md) · [Design](docs/DESIGN.md) · [API](docs/API.md) ·
+[Architecture](docs/ARCHITECTURE.md) · [Design](docs/DESIGN.md) · [API](docs/API.md) · [Condition pathway](docs/PATHWAY.md) ·
 [Threat model](docs/THREAT_MODEL.md) · [Hardening](docs/SECURITY_HARDENING.md) ·
 [Deployment](docs/DEPLOYMENT.md) · [Bugs fixed](docs/BUGS_FIXED.md) · [Roadmap](docs/ROADMAP.md) ·
 [Provenance](docs/PROVENANCE.md) · [Security policy](SECURITY.md) ·
