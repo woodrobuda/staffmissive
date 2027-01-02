@@ -114,7 +114,17 @@ def main() -> None:  # pragma: no cover - thin CLI wrapper
             correlation_id=args.correlation_id,
         )
         db.commit()
-        print(json.dumps(result))
+        # Content-free CLI summary: counts and labels only, no patient or observation identifiers.
+        print(
+            json.dumps(
+                {
+                    "observations": len(result["observations"]),
+                    "flags": len(result["flag_ids"]),
+                    "scenario": result["scenario"],
+                    "label": result["label"],
+                }
+            )
+        )
 
 
 if __name__ == "__main__":  # pragma: no cover
