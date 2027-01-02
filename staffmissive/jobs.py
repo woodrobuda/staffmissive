@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import content, orgconfig, safety
+from . import content, orgconfig, pathway, safety
 from .access import care_team
 from .crypto import FieldCipher
 from .db import utcnow
@@ -51,7 +51,13 @@ def _incomplete_streak(db: Session, a: Assignment) -> int:
 
 def run_sweeps(db: Session, cipher: FieldCipher, now: datetime | None = None) -> dict[str, int]:
     now = now or utcnow()
-    out = {"reminders": 0, "incomplete_flags": 0, "unreviewed_alerts": 0, "content_review_alerts": 0}
+    out = {
+        "reminders": 0,
+        "incomplete_flags": 0,
+        "unreviewed_alerts": 0,
+        "content_review_alerts": 0,
+        "pathway_unopened_alerts": 0,
+    }
     open_rows = db.scalars(
         select(Assignment).where(Assignment.status == "assigned", Assignment.due_at.is_not(None))
     ).all()
@@ -118,6 +124,7 @@ def run_sweeps(db: Session, cipher: FieldCipher, now: datetime | None = None) ->
             ):
                 out["unreviewed_alerts"] += 1
     out["content_review_alerts"] = content.review_due(db, now)
+    out["pathway_unopened_alerts"] = pathway.sweep_unopened(db, now)
     db.commit()
     return out
 

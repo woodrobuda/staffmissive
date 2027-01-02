@@ -63,3 +63,6 @@
 | `access.py` | Shared relationship/org helpers |
 | `content.py` | Pin proposals/approval, guidopress recall sync, content review-cycle alerts |
 | `seed.py` | Synthetic demo data (refuses in staging/production) |
+| `pathway.py` / `pathway_routes.py` | Python-only condition pathway: protocol, flags, review, release, engagement |
+| `lab_simulator.py` | Synthetic lab observations for the pathway walkthrough |
+| `channel.py` | Disabled-by-default outbound patient-channel adapter (stub; no live calls) |

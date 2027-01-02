@@ -41,6 +41,9 @@ def test_defaults_are_strict_and_all_features_off(client):
         "audit_logging",
         "no_ai_drafted_dosing",
         "clinician_departure_reassignment",
+        "clinician_confirms_condition",
+        "no_automatic_disclosure",
+        "engagement_not_understanding",
     }
 
 

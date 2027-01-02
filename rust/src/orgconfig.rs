@@ -14,7 +14,10 @@ pub fn locked_minimums() -> Value {
         "clinician_approval_before_publishing": "Patient-facing content requires clinician approval before patients can see it.",
         "audit_logging": "Access to patient data and every configuration change are audit logged.",
         "no_ai_drafted_dosing": "Automated actors may never draft or send dosing instructions; delegated (AI) tokens cannot send messages.",
-        "clinician_departure_reassignment": "A departing clinician's open work must be reassigned to a named colleague before access is removed, and affected patients receive a care-team-change notice."
+        "clinician_departure_reassignment": "A departing clinician's open work must be reassigned to a named colleague before access is removed, and affected patients receive a care-team-change notice.",
+        "clinician_confirms_condition": "No automated principal can create a confirmed condition flag or move one to confirmed.",
+        "no_automatic_disclosure": "Results and education for a pathway flag are released only by an authenticated clinician action.",
+        "engagement_not_understanding": "Opening released material is observed access only and does not indicate understanding."
     })
 }
 
@@ -33,6 +36,11 @@ const LOCKED_ALIASES: &[&str] = &[
     "dosing",
     "skip_reassignment",
     "require_clinician_approval",
+    "clinician_confirms_condition",
+    "no_automatic_disclosure",
+    "engagement_not_understanding",
+    "auto_confirm",
+    "auto_release",
 ];
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -59,6 +67,8 @@ pub struct Features {
     pub patient_trend_view: bool,
     #[serde(default)]
     pub ai_staff_assist: bool,
+    #[serde(default)]
+    pub condition_pathway: bool,
 }
 
 impl Features {
@@ -72,6 +82,7 @@ impl Features {
             "video_visits" => self.video_visits,
             "home_readings" => self.home_readings,
             "ai_staff_assist" => self.ai_staff_assist,
+            "condition_pathway" => self.condition_pathway,
             _ => false,
         }
     }

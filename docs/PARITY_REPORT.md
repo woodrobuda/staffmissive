@@ -2,11 +2,11 @@
 
 Copyright 2026 Roy Woods. Licensed under the Apache License, Version 2.0.
 
-> **SYNTHETIC DATA ONLY.** Research and non-clinical use. Not a medical device. Golden outputs were captured from the frozen Python reference on synthetic fixtures only. No real PHI. No survey instrument item text.
+> **SYNTHETIC DATA ONLY.** Research and non-clinical use. Not a medical device. Golden outputs were captured from the Python reference on synthetic fixtures only. No real PHI. No survey instrument item text.
 
 ## Method
 
-1. The Python application under `staffmissive/` was left unchanged.
+1. Shared collaboration workflows in the Python application under `staffmissive/` remain the parity baseline. Condition-pathway features are Python-only and are not part of the golden set.
 2. `rust/parity/capture_golden.py` drove the Python `TestClient` with demo identities and synthetic people (`provider-1`, `patient-1`, …).
 3. Golden responses were written to `rust/fixtures/golden/core.json`.
 4. The Rust port replayed the same requests in-process.
@@ -23,6 +23,8 @@ Covered scenarios include health/ready, `/me`, patient lists, assignment and ide
 ## Gaps
 
 None in the golden set. Optional org features that default to off are covered by Rust unit tests and the same 404 "Feature not enabled" contract as the reference.
+
+Python-only, pending Rust: the diabetes-v1 condition pathway (simulator, observations, flags, clinician release, engagement alerts, and the disabled outbound channel adapter). See `docs/PATHWAY.md`. The shared org-config payload includes `condition_pathway: false` so existing scenarios stay aligned.
 
 ## How to re-run
 

@@ -36,6 +36,12 @@ LOCKED_MINIMUMS: dict[str, str] = {
     "tokens cannot send messages.",
     "clinician_departure_reassignment": "A departing clinician's open work must be reassigned to a named "
     "colleague before access is removed, and affected patients receive a care-team-change notice.",
+    "clinician_confirms_condition": "No automated principal can create a confirmed condition flag or move "
+    "one to confirmed.",
+    "no_automatic_disclosure": "Results and education for a pathway flag are released only by an authenticated "
+    "clinician action.",
+    "engagement_not_understanding": "Opening released material is observed access only and does not indicate "
+    "understanding.",
 }
 
 _LOCKED_ALIASES = {
@@ -48,6 +54,11 @@ _LOCKED_ALIASES = {
     "dosing",
     "skip_reassignment",
     "require_clinician_approval",
+    "clinician_confirms_condition",
+    "no_automatic_disclosure",
+    "engagement_not_understanding",
+    "auto_confirm",
+    "auto_release",
 }
 
 PersonId = Annotated[str, StringConstraints(min_length=1, max_length=80, pattern=r"^[A-Za-z0-9._:-]+$")]
@@ -75,6 +86,8 @@ class Features(_Strict):
     patient_trend_view: bool = False
     # Staff-side AI assistance (reply suggestions, thread summaries). Also requires STAFFMISSIVE_AI_ENABLED.
     ai_staff_assist: bool = False
+    # Synthetic condition-pathway demonstration (Python reference only). Off until the org enables it.
+    condition_pathway: bool = False
 
 
 class OrgSettings(_Strict):

@@ -11,6 +11,7 @@
 - Formal proxy/caregiver access, care-team (multi-participant) threads, and sensitivity-label/teen-proxy visibility rules.
 - Social-needs screening instruments and 211 pointers; machine translation of messages (label + keep original).
 - Notification delivery for queued reminders and staff alerts (content-free).
+- Condition pathway: live identity service, FHIR ingest, full pathway tracking, web UI pages, Rust port, and a live second patient channel. The first Python slice is in `PATHWAY.md`.
 - Retention for responses and legal holds; per-org retention policies.
 - Load and fuzz testing (schemathesis), Postgres-backed CI job, container image scanning (Trivy) and SBOM.
 - OpenTelemetry tracing with PHI-safe attribute allowlist.

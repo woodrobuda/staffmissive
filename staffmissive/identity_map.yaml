@@ -1,0 +1,17 @@
+# Copyright 2026 Roy Woods
+# Placeholder for a later identity service. Synthetic identifiers only. No names. No PHI.
+placeholder: true
+note: Static synthetic ID mapping. Replace with an identity service in a later slice.
+mappings:
+  - organization_id: clinic-1
+    source_system: lab-sim
+    source_id: lab-patient-1
+    staffmissive_patient_id: patient-1
+  - organization_id: clinic-1
+    source_system: lab-sim
+    source_id: lab-patient-2
+    staffmissive_patient_id: patient-2
+  - organization_id: clinic-2
+    source_system: lab-sim
+    source_id: lab-patient-9
+    staffmissive_patient_id: patient-9

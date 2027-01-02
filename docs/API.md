@@ -41,6 +41,13 @@ Denied object access returns **404**. Roles: `provider` (clinician), `nurse`, `f
 | GET | `/admin/org-config/history` | admin | accepted versions (who, when, sha256) |
 | POST | `/admin/org-config` | admin | `{settings, accepted_by_name, accepted_by_title, attestation: true, expected_version?}` → new version; locked minimums → 422 |
 | GET | `/content/{slug}` | any org member | clinician-approved, non-recalled pinned snapshot `{slug, revision, title, body, sha256, source}` |
+| GET | `/provider/patients/{id}/observations` | clinician/nurse | pathway feature; synthetic observations; care relationship required |
+| GET | `/provider/condition-flags`, `/{id}` | clinician/nurse | proposed flags for review; synthetic demonstration label |
+| POST | `/provider/condition-flags/{id}/confirm`, `/dismiss` | clinician/nurse | `{reason}`; 404 without a care relationship |
+| POST | `/provider/condition-flags/{id}/release` | clinician/nurse | clinician-written message; assigns approved education |
+| GET | `/patient/pathway/releases` | patient | released synthetic results and education ids |
+| POST | `/patient/pathway/releases/{id}/viewed` | patient | records results viewed; first view alerts the care team |
+| POST | `/dev/pathway/simulate` | staff | development/test only synthetic lab simulator |
 
 Example:
 ```bash

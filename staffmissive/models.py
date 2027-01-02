@@ -368,3 +368,110 @@ class ContentAssignment(Base):
     max_scroll_pct: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     seconds_open: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     __table_args__ = (UniqueConstraint("patient_id", "slug", "revision", name="uq_content_assignment"),)
+
+
+class ProtocolDefinition(Base):
+    """Immutable, versioned pathway protocol loaded from YAML. Synthetic demonstration only."""
+
+    __tablename__ = "protocol_definitions"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    organization_id: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
+    key: Mapped[str] = mapped_column(String(80), nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    title: Mapped[str] = mapped_column(String(160), nullable=False)
+    definition_yaml: Mapped[str] = mapped_column(Text, nullable=False)
+    sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, nullable=False)
+    __table_args__ = (UniqueConstraint("organization_id", "key", "version", name="uq_protocol_org_key_version"),)
+
+
+class Observation(Base):
+    """Synthetic lab observation. Values are encrypted. Not a diagnosis."""
+
+    __tablename__ = "observations"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    organization_id: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
+    patient_id: Mapped[str] = mapped_column(ForeignKey("people.id"), nullable=False, index=True)
+    code_system: Mapped[str] = mapped_column(String(60), nullable=False)
+    code: Mapped[str] = mapped_column(String(40), nullable=False)
+    display: Mapped[str] = mapped_column(String(120), nullable=False)
+    unit: Mapped[str] = mapped_column(String(30), nullable=False)
+    value_ciphertext: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    effective_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="final")
+    source_system: Mapped[str] = mapped_column(String(80), nullable=False)
+    source_record_id: Mapped[str] = mapped_column(String(120), nullable=False)
+    released_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    released_by: Mapped[str | None] = mapped_column(String(80))
+    correlation_id: Mapped[str | None] = mapped_column(String(80))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, nullable=False)
+    __table_args__ = (
+        UniqueConstraint("organization_id", "source_system", "source_record_id", name="uq_obs_source"),
+        CheckConstraint(
+            "status in ('final','amended','corrected','cancelled','entered-in-error')", name="ck_obs_status"
+        ),
+        Index("ix_obs_patient_code_time", "patient_id", "code", "effective_at"),
+    )
+
+
+class ConditionFlag(Base):
+    """Rule-proposed flag for clinician review. Never a diagnosis."""
+
+    __tablename__ = "condition_flags"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    organization_id: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
+    patient_id: Mapped[str] = mapped_column(ForeignKey("people.id"), nullable=False, index=True)
+    kind: Mapped[str] = mapped_column(String(24), nullable=False, default="condition")
+    parent_flag_id: Mapped[int | None] = mapped_column(ForeignKey("condition_flags.id"))
+    code_system: Mapped[str] = mapped_column(String(60), nullable=False)
+    code: Mapped[str] = mapped_column(String(40), nullable=False)
+    display: Mapped[str] = mapped_column(String(120), nullable=False)
+    origin: Mapped[str] = mapped_column(String(20), nullable=False, default="rule")
+    protocol_key: Mapped[str] = mapped_column(String(80), nullable=False)
+    protocol_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    protocol_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    status: Mapped[str] = mapped_column(String(14), nullable=False, default="proposed")
+    proposed_by: Mapped[str] = mapped_column(String(80), nullable=False)
+    reviewed_by: Mapped[str | None] = mapped_column(String(80))
+    reviewed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    reason_ciphertext: Mapped[bytes | None] = mapped_column(LargeBinary)
+    correlation_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    idempotency_key: Mapped[str] = mapped_column(String(120), nullable=False)
+    proposal_json: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, nullable=False)
+    __table_args__ = (
+        UniqueConstraint("organization_id", "idempotency_key", name="uq_flag_idem"),
+        CheckConstraint("kind in ('condition','complication_signal')", name="ck_flag_kind"),
+        CheckConstraint("origin in ('rule','clinician')", name="ck_flag_origin"),
+        CheckConstraint(
+            "status in ('proposed','under_review','confirmed','dismissed','superseded')", name="ck_flag_status"
+        ),
+    )
+
+
+class ConditionFlagEvidence(Base):
+    __tablename__ = "condition_flag_evidence"
+    flag_id: Mapped[int] = mapped_column(ForeignKey("condition_flags.id"), primary_key=True)
+    observation_id: Mapped[int] = mapped_column(ForeignKey("observations.id"), primary_key=True)
+    role: Mapped[str] = mapped_column(String(16), nullable=False, default="supporting")
+    __table_args__ = (CheckConstraint("role in ('supporting','contradicting')", name="ck_flag_evidence_role"),)
+
+
+class PathwayRelease(Base):
+    """Clinician-released results and education for a confirmed flag. Synthetic demonstration only."""
+
+    __tablename__ = "pathway_releases"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    organization_id: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
+    patient_id: Mapped[str] = mapped_column(ForeignKey("people.id"), nullable=False, index=True)
+    flag_id: Mapped[int] = mapped_column(ForeignKey("condition_flags.id"), nullable=False)
+    released_by: Mapped[str] = mapped_column(ForeignKey("people.id"), nullable=False)
+    message_ciphertext: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    observation_ids: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    education_assignment_ids: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, nullable=False)
+    first_viewed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    view_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    correlation_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    channel: Mapped[str] = mapped_column(String(20), nullable=False, default="staffmissive")
+    __table_args__ = (CheckConstraint("channel in ('staffmissive','external')", name="ck_release_channel"),)

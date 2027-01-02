@@ -15,6 +15,7 @@ including for break-glass grants that have already been issued.
 | `video_visits` (needs `video_visit_url`) | `GET /patient/video-visit` | Returns the org's existing video-service link. |
 | `appointments_mode` | `GET /patient/appointments`, `POST /patient/appointment-requests`, `GET/POST /front-desk/appointment-requests[...]` | `none` (default), `callback` (patient request → front-desk queue), or `scheduling_link`. Nothing is ever booked automatically. |
 | `ai_staff_assist` (also needs `STAFFMISSIVE_AI_ENABLED=true`) | `POST /staff/ai/threads/{id}/reply-suggestion`, `POST /staff/ai/threads/{id}/summary` | Staff-side only. AI-labelled suggestions/summaries for the thread's clinician; never sent, never books or joins anything; sensitive messages excluded by default; patient opt-out honored; audited. See `AI.md`. |
+| `condition_pathway` | see `PATHWAY.md` | Synthetic diabetes-v1 demonstration. Rule flags are for review only. Python reference only, pending Rust. |
 | `social_needs_screening`, `machine_translation`, `patient_trend_view` | none yet | Flags exist so orgs can record intent; the features are not built (see ROADMAP). |
 
 ## Always-on (not optional)

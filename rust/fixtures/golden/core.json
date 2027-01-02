@@ -156,7 +156,7 @@
       "review_status": "patient-reported, not reviewed",
       "reviewed_by": "provider-1",
       "score": 5,
-      "submitted_at": "2026-12-19T07:52:16.113253+00:00"
+      "submitted_at": "2027-01-02T04:52:09.474952+00:00"
     },
     "method": "GET",
     "path": "/provider/assignments/1/result",
@@ -186,7 +186,7 @@
       "subject": "Check-in"
     },
     "body_out": {
-      "created_at": "2026-12-19T07:52:16.132011Z",
+      "created_at": "2027-01-02T04:52:09.514704Z",
       "emergency_notice": "Not for emergencies. If you are in danger or having a medical emergency, call 911. For a mental health crisis, call or text 988. Messages are not monitored for emergencies.",
       "id": 1,
       "patient_id": "patient-1",
@@ -201,7 +201,7 @@
   {
     "body_out": [
       {
-        "created_at": "2026-12-19T07:52:16.132011Z",
+        "created_at": "2027-01-02T04:52:09.514704Z",
         "emergency_notice": "Not for emergencies. If you are in danger or having a medical emergency, call 911. For a mental health crisis, call or text 988. Messages are not monitored for emergencies.",
         "id": 1,
         "patient_id": "patient-1",
@@ -218,7 +218,7 @@
     "body_out": [
       {
         "body": "How are you feeling today?",
-        "created_at": "2026-12-19T07:52:16.133327Z",
+        "created_at": "2027-01-02T04:52:09.517338Z",
         "id": 1,
         "sender_id": "provider-1"
       }
@@ -281,9 +281,12 @@
         "ai_self_identification": "Any automated/AI participant must identify itself as automated.",
         "audit_logging": "Access to patient data and every configuration change are audit logged.",
         "clinician_approval_before_publishing": "Patient-facing content requires clinician approval before patients can see it.",
+        "clinician_confirms_condition": "No automated principal can create a confirmed condition flag or move one to confirmed.",
         "clinician_departure_reassignment": "A departing clinician's open work must be reassigned to a named colleague before access is removed, and affected patients receive a care-team-change notice.",
         "crisis_handoff": "Crisis resources (988/911) are always shown on patient messaging surfaces and on self-harm survey answers.",
-        "no_ai_drafted_dosing": "Automated actors may never draft or send dosing instructions; delegated (AI) tokens cannot send messages."
+        "engagement_not_understanding": "Opening released material is observed access only and does not indicate understanding.",
+        "no_ai_drafted_dosing": "Automated actors may never draft or send dosing instructions; delegated (AI) tokens cannot send messages.",
+        "no_automatic_disclosure": "Results and education for a pathway flag are released only by an authenticated clinician action."
       }
     },
     "method": "GET",
@@ -323,9 +326,12 @@
         "ai_self_identification",
         "audit_logging",
         "clinician_approval_before_publishing",
+        "clinician_confirms_condition",
         "clinician_departure_reassignment",
         "crisis_handoff",
-        "no_ai_drafted_dosing"
+        "engagement_not_understanding",
+        "no_ai_drafted_dosing",
+        "no_automatic_disclosure"
       ],
       "organization_id": "clinic-1",
       "settings": {
@@ -340,6 +346,7 @@
           "ai_staff_assist": false,
           "break_glass": false,
           "care_plan_reminders": false,
+          "condition_pathway": false,
           "feedback_channel": false,
           "home_readings": false,
           "machine_translation": false,
@@ -361,7 +368,7 @@
         "unreviewed_alert_hours": 72,
         "video_visit_url": null
       },
-      "settings_sha256": "0a2f071c59f17f0d36fa78f98527c4b6d7c46ef7e9c159000018ed1d421cc890",
+      "settings_sha256": "41a704d08fa5bd3ae866e976dd01ad29448c05e69f73f049dccf74a530fad031",
       "version": 0
     },
     "method": "GET",
@@ -457,7 +464,7 @@
     "body_out": [
       {
         "acknowledged_at": null,
-        "created_at": "2026-12-19T07:52:16.218238+00:00",
+        "created_at": "2027-01-02T04:52:09.668931+00:00",
         "detail": {
           "assignment_id": 2,
           "instrument_id": "phq-9"
@@ -515,7 +522,7 @@
           "meets_mid": false,
           "review_status": "patient-reported, not reviewed",
           "score": 1,
-          "submitted_at": "2026-12-19T07:52:16.215761+00:00"
+          "submitted_at": "2027-01-02T04:52:09.665095+00:00"
         }
       ]
     },
@@ -554,7 +561,7 @@
     "body_out": [
       {
         "active": true,
-        "created_at": "2026-12-19T07:52:16.044955+00:00",
+        "created_at": "2027-01-02T04:52:09.347834+00:00",
         "ended_at": null,
         "id": 1,
         "patient_id": "patient-1",
@@ -562,7 +569,7 @@
       },
       {
         "active": true,
-        "created_at": "2026-12-19T07:52:16.044957+00:00",
+        "created_at": "2027-01-02T04:52:09.347836+00:00",
         "ended_at": null,
         "id": 2,
         "patient_id": "patient-2",

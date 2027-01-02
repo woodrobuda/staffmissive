@@ -720,11 +720,16 @@ def reading_event(ca_id: IntId, payload: ReadingEventIn, db: DB, p: Patient) -> 
     ca = db.get(ContentAssignment, ca_id)
     if ca is None or ca.patient_id != p.id:
         raise HTTPException(404, "Not found")
+    first = False
     if payload.event == "open":
+        first = ca.first_opened_at is None
         ca.open_count += 1
         ca.first_opened_at = ca.first_opened_at or utcnow()
     ca.max_scroll_pct = max(ca.max_scroll_pct, payload.scroll_pct)
     ca.seconds_open = min(ca.seconds_open + payload.seconds, 10**7)
+    from . import pathway
+
+    pathway.on_education_opened(db, ca, first=first)
     db.commit()
     return {"id": ca.id}
 
